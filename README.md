@@ -35,12 +35,10 @@ load script and runs the tests. The notebook is notebooks/engagement_walkthrough
 - Python and tests: run and passing.
 - Oracle scripts: logic tested by translating to SQLite; NOT yet run on an Oracle server.
 - Power BI .pbix: build it with powerbi/BUILD_GUIDE.md.
-- GitHub repository and demo video: to be done by the student.
+- GitHub repository: published at https://github.com/Khushi1-67/social-media-manager.
 
-## Publish to GitHub
-Create an empty repository on github.com, then:
+## Repository
 
-    git init && git add . && git commit -m "P24 engagement analysis"
-    git branch -M main
-    git remote add origin <your-repository-url>
-    git push -u origin main
+GitHub: https://github.com/Khushi1-67/social-media-manager
+
+The project is maintained on the main branch.
