@@ -1,0 +1,18 @@
+-- Create each measure with Modeling > New measure (one at a time).
+Videos = COUNTROWS(fact_video)
+
+Eligible Videos = CALCULATE(COUNTROWS(fact_video), fact_video[er_eligible] = 1)
+
+Total Views = SUM(fact_video[views])
+
+Median ER % = CALCULATE(MEDIAN(fact_video[engagement_rate]), fact_video[er_eligible] = 1)
+
+Weighted ER % =
+CALCULATE(
+    DIVIDE(SUM(fact_video[likes]) + SUM(fact_video[comment_count]), SUM(fact_video[views])) * 100,
+    fact_video[er_eligible] = 1
+)
+
+Ranked Median ER % = IF([Eligible Videos] >= 30, [Median ER %])
+
+Viral Videos = CALCULATE(COUNTROWS(fact_video), fact_video[is_viral] = 1)
