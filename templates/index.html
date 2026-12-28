@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Media Analytics</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #101827;
+            color: white;
+            display: flex;
+        }
+
+        aside {
+            width: 230px;
+            min-height: 100vh;
+            background: #172337;
+            padding: 30px 20px;
+        }
+
+        aside h2 {
+            color: #38bdf8;
+            margin-bottom: 40px;
+        }
+
+        aside p {
+            padding: 15px 5px;
+            color: #bdc8d8;
+        }
+
+        main {
+            flex: 1;
+            padding: 35px;
+            min-width: 0;
+        }
+
+        header {
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            margin-bottom: 15px;
+        }
+
+        .card h2 {
+            color: #38bdf8;
+            font-size: 25px;
+        }
+
+        .charts {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .chart-box {
+            background: #1e293b;
+            padding: 22px;
+            border-radius: 12px;
+            min-width: 0;
+        }
+
+        .chart-box h3 {
+            margin-bottom: 20px;
+        }
+
+        .chart-box canvas {
+            max-height: 300px;
+        }
+
+        @media(max-width: 850px) {
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width: 550px) {
+            aside {
+                display: none;
+            }
+            main {
+                padding: 18px;
+            }
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <aside>
+        <h2>SocialPulse</h2>
+        <p>📊 Dashboard</p>
+        <p>📈 Engagement</p>
+        <p>📅 Best Posting Days</p>
+        <p>⏰ Best Posting Hours</p>
+    </aside>
+
+    <main>
+
+        <header>
+            <h1>Social Media Analytics</h1>
+            <p>Understand your audience. Improve your engagement.</p>
+        </header>
+
+        <section class="cards">
+            <div class="card">
+                <p>Total Videos</p>
+                <h2 id="videos">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <p>Total Views</p>
+                <h2 id="views">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <p>Median Engagement</p>
+                <h2 id="engagement">Loading...</h2>
+            </div>
+
+            <div class="card">
+                <p>Best Posting Day</p>
+                <h2 id="day">Loading...</h2>
+            </div>
+        </section>
+
+        <section class="charts">
+            <div class="chart-box">
+                <h3>Category Engagement</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>Day-wise Engagement</h3>
+                <canvas id="dayChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>Hourly Engagement</h3>
+                <canvas id="hourChart"></canvas>
+            </div>
+
+            <div class="chart-box">
+                <h3>Best Posting Time</h3>
+                <h2 id="bestTime">Loading...</h2>
+                <p style="color:#94a3b8;margin-top:12px">
+                    Recommended posting slot
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        async function loadDashboard() {
+            try {
+                const response = await fetch('/api/dashboard');
+
+                if (!response.ok) {
+                    throw new Error('Unable to load dashboard data');
+                }
+
+                const data = await response.json();
+                const k = data.kpis;
+
+                document.getElementById('videos').textContent =
+                    Number(k.videos).toLocaleString('en-IN');
+
+                document.getElementById('views').textContent =
+                    (Number(k.total_views) / 1000000000).toFixed(2) + 'B';
+
+                document.getElementById('engagement').textContent =
+                    k.median_er + '%';
+
+                document.getElementById('day').textContent =
+                    k.best_day;
+
+                document.getElementById('bestTime').textContent =
+                    k.best_slot;
+
+                function makeChart(id, labels, values, label) {
+                    new Chart(document.getElementById(id), {
+                        type: 'bar',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: label,
+                                data: values,
+                                backgroundColor: '#38bdf8',
+                                borderRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            plugins: {
+                                legend: {
+                                    labels: { color: 'white' }
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    ticks: { color: 'white' }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: { color: 'white' }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                makeChart(
+                    'categoryChart',
+                    data.categories.map(x => x.category_name),
+                    data.categories.map(x => Number(x.median_er)),
+                    'Median Engagement (%)'
+                );
+
+                makeChart(
+                    'dayChart',
+                    data.days.map(x => x.day_name),
+                    data.days.map(x => Number(x.median_er)),
+                    'Median Engagement (%)'
+                );
+
+                makeChart(
+                    'hourChart',
+                    data.hours.map(x => x.publish_hour + ':00'),
+                    data.hours.map(x => Number(x.median_er)),
+                    'Median Engagement (%)'
+                );
+
+            } catch (error) {
+                console.error(error);
+                document.querySelector('header p').textContent =
+                    'Error loading data. Check the Flask server and reports folder.';
+            }
+        }
+
+        loadDashboard();
+    </script>
+
+</body>
+</html>
