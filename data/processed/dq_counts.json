@@ -1,0 +1,15 @@
+{
+  "raw_rows": 40949,
+  "exact_duplicate_rows_removed": 48,
+  "invalid_rows_removed": 0,
+  "removed_or_error_rows": 23,
+  "repeat_trending_rows_collapsed": 34550,
+  "removed_videos_excluded": 4,
+  "final_videos": 6347,
+  "zero_view_videos": 0,
+  "comments_disabled_videos": 105,
+  "ratings_disabled_videos": 30,
+  "er_eligible_videos": 6228,
+  "viral_views_cutoff": 25192923,
+  "viral_videos_flagged": 64
+}
